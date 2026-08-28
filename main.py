@@ -1,4 +1,6 @@
 from fastapi import FastAPI
+from pydantic import BaseModel, Field
+from enum import Enum
 
 items = [
     {"name": "Computer", "preis": 1000, "type": "Hardware"},
@@ -9,6 +11,18 @@ items = [
 
 app = FastAPI() 
 
+class Type(Enum):
+    hardware = "hardware"
+    software = "software"
+
+class Item(BaseModel):
+    name: str 
+    preis: int = Field(100, gt=0, lt=10000)
+    type: Type 
+
+
+
+
 @app.get("/items/")
 async def hello():
     return {"items": items}
@@ -16,3 +30,9 @@ async def hello():
 @app.get("/items/{item_id}")
 async def get_item(item_id: int):
     return {"item": items[item_id]}
+
+
+@app.post("/items/")
+async def create_item(item: Item):
+    items.append(item)
+    return {"item": item} 
